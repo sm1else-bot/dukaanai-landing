@@ -1,0 +1,1353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DukaanAI - Inventory Intelligence for Busy Shops</title>
+  <meta name="description" content="DukaanAI is a lightweight desktop inventory, sales, credit, ledger, invoice, and backup tool for everyday shop operations.">
+  <style>
+    :root {
+      --green: #1f7a3a;
+      --green-dark: #145326;
+      --green-soft: #e7f4eb;
+      --blue: #17477d;
+      --blue-soft: #e7eef8;
+      --cream: #fbfff8;
+      --paper: #ffffff;
+      --chrome: #d9dde7;
+      --work: #eef3f7;
+      --grid: #9aa8b8;
+      --ink: #111827;
+      --muted: #4a5a6c;
+      --line: #b8c3cf;
+      --light-edge: #ffffff;
+      --dark-edge: #687381;
+      --warning: #b45b05;
+      --danger: #b91c1c;
+      --shadow: rgba(17, 24, 39, 0.16);
+      font-family: Tahoma, Verdana, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: #c7ced8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--work);
+      color: var(--ink);
+    }
+
+    body::-webkit-scrollbar {
+      width: 16px;
+      height: 16px;
+    }
+
+    body::-webkit-scrollbar-track {
+      background: #d7dbe4;
+      border-left: 1px solid var(--light-edge);
+      border-right: 1px solid var(--dark-edge);
+    }
+
+    body::-webkit-scrollbar-thumb {
+      background: #8c95a0;
+      border-top: 1px solid var(--light-edge);
+      border-left: 1px solid var(--light-edge);
+      border-right: 1px solid #596472;
+      border-bottom: 1px solid #596472;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .bevel {
+      border-top: 1px solid var(--light-edge);
+      border-left: 1px solid var(--light-edge);
+      border-right: 1px solid var(--dark-edge);
+      border-bottom: 1px solid var(--dark-edge);
+    }
+
+    .inset {
+      border-top: 1px solid var(--dark-edge);
+      border-left: 1px solid var(--dark-edge);
+      border-right: 1px solid var(--light-edge);
+      border-bottom: 1px solid var(--light-edge);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      min-height: 58px;
+      background: var(--chrome);
+      box-shadow: 0 1px 0 var(--light-edge), 0 2px 0 var(--dark-edge);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 8px 18px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .brand {
+      display: grid;
+      grid-template-columns: 42px auto;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      background: var(--green);
+      color: #fff;
+      font-size: 25px;
+      font-weight: 900;
+      box-shadow: inset 0 0 0 5px #fff;
+    }
+
+    .brand-name {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    .brand-sub {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .top-links {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .top-links a {
+      padding: 8px 10px;
+      color: #233143;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .top-links a:hover {
+      background: #eef2f7;
+      outline: 1px solid var(--line);
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 10px 15px;
+      background: #edf1f6;
+      color: var(--ink);
+      border-top: 1px solid var(--light-edge);
+      border-left: 1px solid var(--light-edge);
+      border-right: 1px solid var(--dark-edge);
+      border-bottom: 1px solid var(--dark-edge);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .button.primary {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .button.blue {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .button:hover {
+      filter: brightness(1.03);
+    }
+
+    .button:active {
+      border-top: 1px solid var(--dark-edge);
+      border-left: 1px solid var(--dark-edge);
+      border-right: 1px solid var(--light-edge);
+      border-bottom: 1px solid var(--light-edge);
+    }
+
+    .hero {
+      position: relative;
+      min-height: 680px;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(238, 243, 247, 0.98) 0%, rgba(238, 243, 247, 0.92) 42%, rgba(238, 243, 247, 0.58) 72%, rgba(238, 243, 247, 0.26) 100%),
+        var(--work);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(#d9e2eb 1px, transparent 1px),
+        linear-gradient(90deg, #d9e2eb 1px, transparent 1px);
+      background-size: 80px 46px;
+      opacity: 0.65;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 1180px;
+      margin: 0 auto;
+      min-height: 680px;
+      padding: 82px 18px 118px;
+      display: grid;
+      grid-template-columns: minmax(0, 510px) minmax(480px, 1fr);
+      gap: 38px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 30px;
+      padding: 5px 9px;
+      background: var(--cream);
+      color: var(--green-dark);
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    .eyebrow-dot {
+      width: 9px;
+      height: 9px;
+      background: var(--green);
+      border: 1px solid var(--green-dark);
+    }
+
+    h1 {
+      margin: 18px 0 0;
+      font-size: 62px;
+      line-height: 0.96;
+      letter-spacing: 0;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .hero-lede {
+      margin: 18px 0 0;
+      max-width: 500px;
+      color: var(--muted);
+      font-size: 19px;
+      line-height: 1.5;
+    }
+
+    .hero-hinglish {
+      margin: 12px 0 0;
+      max-width: 500px;
+      color: #24364a;
+      font-size: 16px;
+      line-height: 1.45;
+      font-weight: 800;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 26px;
+    }
+
+    .hero-proof {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 28px;
+      max-width: 520px;
+    }
+
+    .proof {
+      background: rgba(251, 255, 248, 0.94);
+      padding: 10px;
+    }
+
+    .proof strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1.1;
+    }
+
+    .proof span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .product-visual {
+      position: relative;
+      min-height: 480px;
+    }
+
+    .app-window {
+      position: absolute;
+      inset: 0 0 auto auto;
+      width: 720px;
+      max-width: 100%;
+      min-height: 470px;
+      background: var(--chrome);
+      box-shadow: 0 18px 48px var(--shadow);
+      transform: translateX(20px);
+    }
+
+    .app-title {
+      height: 26px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 0 8px;
+      background: #08c96b;
+      color: #062314;
+      font-size: 12px;
+      border-bottom: 1px solid #0b8b4f;
+    }
+
+    .mini-d {
+      display: grid;
+      width: 16px;
+      height: 16px;
+      place-items: center;
+      background: var(--green);
+      color: #fff;
+      font-weight: 900;
+      font-size: 12px;
+    }
+
+    .window-controls {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      word-spacing: 8px;
+    }
+
+    .app-body {
+      display: grid;
+      grid-template-columns: 166px 1fr 172px;
+      gap: 7px;
+      padding: 7px;
+      min-height: 444px;
+    }
+
+    .mini-sidebar,
+    .mini-rail,
+    .mini-workspace {
+      min-width: 0;
+      background: #e7ebf2;
+    }
+
+    .mini-sidebar {
+      padding: 7px;
+    }
+
+    .mini-brand {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 7px;
+      align-items: center;
+      min-height: 48px;
+      padding: 6px;
+      background: var(--green);
+      color: #fff;
+      margin-bottom: 9px;
+    }
+
+    .mini-brand .mini-d {
+      width: 28px;
+      height: 28px;
+      background: #fff;
+      color: var(--green);
+      font-size: 19px;
+    }
+
+    .mini-brand b {
+      display: block;
+      font-size: 15px;
+    }
+
+    .mini-brand span {
+      display: block;
+      font-size: 9px;
+      margin-top: 2px;
+    }
+
+    .mini-nav {
+      display: grid;
+      gap: 5px;
+    }
+
+    .mini-nav div {
+      min-height: 31px;
+      padding: 7px;
+      background: #eef2f7;
+      color: #1f2937;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .mini-nav div.active {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .mini-workspace {
+      padding: 8px;
+      background: var(--work);
+    }
+
+    .mini-command {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px;
+      margin-bottom: 8px;
+      background: var(--chrome);
+      overflow: hidden;
+    }
+
+    .mini-tab {
+      min-width: 96px;
+      padding: 7px 9px;
+      background: #edf1f6;
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .mini-tab.active {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .mini-panel {
+      background: var(--cream);
+      margin-bottom: 8px;
+    }
+
+    .mini-panel-title {
+      padding: 7px 8px;
+      background: var(--green);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .mini-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .mini-metric {
+      min-height: 62px;
+      background: var(--cream);
+    }
+
+    .mini-metric span {
+      display: block;
+      padding: 6px;
+      background: #e8edf4;
+      color: #263547;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .mini-metric b {
+      display: block;
+      padding: 8px 6px;
+      font-size: 16px;
+    }
+
+    .mini-action {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 7px;
+      border-left: 5px solid var(--warning);
+      border-bottom: 1px solid #c2ccd8;
+      background: var(--cream);
+      font-size: 12px;
+    }
+
+    .mini-action b {
+      display: block;
+      font-size: 13px;
+    }
+
+    .mini-action span {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .mini-button {
+      padding: 5px 8px;
+      background: #edf1f6;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .mini-rail {
+      padding: 7px;
+    }
+
+    .rail-card {
+      background: var(--cream);
+      margin-bottom: 7px;
+    }
+
+    .rail-title {
+      padding: 6px 7px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .rail-card p {
+      margin: 0;
+      padding: 7px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.35;
+    }
+
+    .calculator-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+      padding: 6px;
+    }
+
+    .calculator-grid div {
+      display: grid;
+      min-height: 20px;
+      place-items: center;
+      background: #edf1f6;
+      font-size: 10px;
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    .hero-next-strip {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      z-index: 3;
+      width: min(1144px, calc(100% - 36px));
+      transform: translateX(-50%);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .quick-card {
+      min-height: 96px;
+      padding: 12px;
+      background: var(--paper);
+    }
+
+    .quick-card b {
+      display: block;
+      font-size: 16px;
+      line-height: 1.15;
+    }
+
+    .quick-card span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .section {
+      padding: 70px 18px;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section.tint {
+      background: var(--work);
+    }
+
+    .section-inner {
+      max-width: 1144px;
+      margin: 0 auto;
+    }
+
+    .section-kicker {
+      display: inline-block;
+      margin: 0 0 10px;
+      color: var(--green-dark);
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      max-width: 760px;
+      margin: 0;
+      font-size: 36px;
+      line-height: 1.08;
+      letter-spacing: 0;
+      font-weight: 900;
+    }
+
+    .section-lede {
+      max-width: 760px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.55;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .feature-card {
+      min-height: 224px;
+      background: var(--cream);
+      padding: 16px;
+    }
+
+    .feature-icon {
+      display: grid;
+      width: 38px;
+      height: 34px;
+      place-items: center;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 900;
+      font-family: Consolas, "Courier New", monospace;
+      margin-bottom: 14px;
+    }
+
+    .feature-card h3 {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.15;
+    }
+
+    .feature-card p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .tagline {
+      margin-top: 12px;
+      color: var(--green-dark);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .workflow {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 22px;
+      margin-top: 30px;
+      align-items: start;
+    }
+
+    .steps {
+      display: grid;
+      gap: 10px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 12px;
+      min-height: 96px;
+      padding: 14px;
+      background: var(--cream);
+    }
+
+    .step-number {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      background: var(--green);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .step h3 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.15;
+    }
+
+    .step p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .receipt-preview {
+      background: #fffdf2;
+      padding: 18px;
+      box-shadow: 0 14px 34px var(--shadow);
+    }
+
+    .receipt-head {
+      display: grid;
+      grid-template-columns: 46px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .receipt-head .brand-mark {
+      width: 46px;
+      height: 46px;
+      box-shadow: none;
+    }
+
+    .receipt-head h3 {
+      margin: 0;
+      font-size: 23px;
+      line-height: 1.1;
+    }
+
+    .receipt-head span,
+    .receipt-meta {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .receipt-lines {
+      display: grid;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .receipt-line {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      padding-bottom: 7px;
+      border-bottom: 1px dotted #6b7280;
+      font-size: 15px;
+    }
+
+    .receipt-total {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 2px solid var(--ink);
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .audience-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .audience-card {
+      min-height: 168px;
+      padding: 16px;
+      background: var(--paper);
+    }
+
+    .audience-card h3 {
+      margin: 0;
+      font-size: 19px;
+      line-height: 1.2;
+    }
+
+    .audience-card p {
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .cta-band {
+      background: var(--green-dark);
+      color: #fff;
+      padding: 58px 18px;
+    }
+
+    .cta-inner {
+      max-width: 1144px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .cta-band h2 {
+      margin: 0;
+      font-size: 34px;
+      line-height: 1.08;
+    }
+
+    .cta-band p {
+      margin: 11px 0 0;
+      max-width: 720px;
+      color: #dcefe3;
+      font-size: 17px;
+      line-height: 1.5;
+    }
+
+    .cta-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 9px;
+    }
+
+    .cta-actions .button {
+      min-width: 190px;
+    }
+
+    .build-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .build-card {
+      min-height: 150px;
+      padding: 15px;
+      background: var(--cream);
+    }
+
+    .build-card h3 {
+      margin: 0;
+      font-size: 19px;
+      line-height: 1.15;
+    }
+
+    .build-card p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .file-link {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 7px 8px;
+      background: #eef2f7;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 900;
+      word-break: break-word;
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    .footer {
+      background: #d9dde7;
+      padding: 24px 18px;
+      color: #243244;
+    }
+
+    .footer-inner {
+      max-width: 1144px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .footer-links a {
+      padding: 6px 8px;
+      background: #eef2f7;
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    @media (max-width: 1060px) {
+      .topbar-inner {
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
+
+      .top-links {
+        justify-content: flex-start;
+      }
+
+      .hero {
+        min-height: auto;
+      }
+
+      .hero-inner {
+        min-height: auto;
+        grid-template-columns: 1fr;
+        padding-top: 58px;
+        padding-bottom: 38px;
+      }
+
+      .product-visual {
+        min-height: 430px;
+      }
+
+      .app-window {
+        position: relative;
+        width: 100%;
+        transform: none;
+      }
+
+      .hero-next-strip {
+        position: static;
+        transform: none;
+        width: auto;
+        margin: 0 18px 18px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .feature-grid,
+      .audience-grid,
+      .build-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .workflow,
+      .cta-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .cta-actions {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar-inner {
+        padding: 8px 12px;
+      }
+
+      .top-links {
+        display: none;
+      }
+
+      .hero-inner {
+        padding: 40px 12px 28px;
+      }
+
+      h1 {
+        font-size: 39px;
+        line-height: 1;
+      }
+
+      .hero-lede {
+        font-size: 16px;
+      }
+
+      .hero-proof,
+      .hero-next-strip,
+      .feature-grid,
+      .audience-grid,
+      .build-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .product-visual {
+        min-height: auto;
+      }
+
+      .app-body {
+        grid-template-columns: 1fr;
+      }
+
+      .mini-sidebar,
+      .mini-rail {
+        display: none;
+      }
+
+      .mini-metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .section {
+        padding: 48px 12px;
+      }
+
+      .section-title,
+      .cta-band h2 {
+        font-size: 27px;
+      }
+
+      .receipt-head,
+      .footer-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-links {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="DukaanAI home">
+        <span class="brand-mark">D</span>
+        <span>
+          <span class="brand-name">DukaanAI</span>
+          <span class="brand-sub">Inventory Intelligence</span>
+        </span>
+      </a>
+      <nav class="top-links" aria-label="Landing page navigation">
+        <a href="#features">Features</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#who">Who it is for</a>
+        <a href="#download">Download</a>
+      </nav>
+      <a class="button primary" href="dukaanai-tauri/src-tauri/target/release/bundle/nsis/DukaanAI_0.1.0_x64-setup.exe">Download Windows</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-inner">
+        <div>
+          <div class="eyebrow bevel"><span class="eyebrow-dot"></span> Desktop inventory software for real shop counters</div>
+          <h1>DukaanAI</h1>
+          <p class="hero-lede">A fast, local-first sales and inventory app for stock, billing, purchases, credit, ledger history, printable invoices, and backups.</p>
+          <p class="hero-hinglish">Roz ka dukaan kaam, one clean command center. Fast billing, clear stock, and no drama when the internet is down.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="dukaanai-tauri/src-tauri/target/release/bundle/nsis/DukaanAI_0.1.0_x64-setup.exe">Download Installer</a>
+            <a class="button blue" href="#features">See What It Does</a>
+            <a class="button" href="dukaanai-tauri/SHORTCUTS.md">Keyboard Shortcuts</a>
+          </div>
+          <div class="hero-proof">
+            <div class="proof bevel"><strong>Offline-first</strong><span>Runs on your Windows desktop with local SQLite data.</span></div>
+            <div class="proof bevel"><strong>Keyboard fast</strong><span>Built for counter work where mouse clicks slow you down.</span></div>
+            <div class="proof bevel"><strong>Shop ready</strong><span>Invoices, ledger, credit, backup, and settings included.</span></div>
+          </div>
+        </div>
+
+        <div class="product-visual" aria-label="DukaanAI product preview">
+          <div class="app-window bevel">
+            <div class="app-title">
+              <span class="mini-d">D</span>
+              <span>DukaanAI Inventory Intelligence</span>
+              <span class="window-controls">_ [] X</span>
+            </div>
+            <div class="app-body">
+              <aside class="mini-sidebar bevel">
+                <div class="mini-brand bevel">
+                  <span class="mini-d">D</span>
+                  <span><b>DukaanAI</b><span>Inventory Intelligence</span></span>
+                </div>
+                <div class="mini-nav">
+                  <div class="active bevel">Dashboard</div>
+                  <div class="bevel">Quick Sale F2</div>
+                  <div class="bevel">Products F3</div>
+                  <div class="bevel">Credit F7</div>
+                  <div class="bevel">Settings F10</div>
+                </div>
+              </aside>
+
+              <section class="mini-workspace bevel">
+                <div class="mini-command bevel">
+                  <span class="mini-tab active bevel">Dashboard</span>
+                  <span class="mini-tab bevel">Quick Sale</span>
+                  <span class="mini-tab bevel">Ledger</span>
+                </div>
+                <div class="mini-metrics">
+                  <div class="mini-metric bevel"><span>Inventory Value</span><b>Rs. 22,140</b></div>
+                  <div class="mini-metric bevel"><span>7-Day Revenue</span><b>Rs. 39,254</b></div>
+                  <div class="mini-metric bevel"><span>Pending Credit</span><b>Rs. 0</b></div>
+                </div>
+                <div class="mini-panel bevel">
+                  <div class="mini-panel-title">Action Center</div>
+                  <div class="mini-action">
+                    <div><b>Baby Oil</b><span>Dead stock alert</span></div>
+                    <span class="mini-button bevel">Review</span>
+                  </div>
+                  <div class="mini-action" style="border-left-color:#0a5ea8">
+                    <div><b>Amul Cow Milk 500ml</b><span>Top moving product</span></div>
+                    <span class="mini-button bevel">Open</span>
+                  </div>
+                </div>
+                <div class="mini-panel bevel">
+                  <div class="mini-panel-title">Recent Activity</div>
+                  <div class="mini-action" style="border-left-color:#1f7a3a">
+                    <div><b>Invoice printed</b><span>Cash sale recorded into ledger</span></div>
+                    <span class="mini-button bevel">Done</span>
+                  </div>
+                </div>
+              </section>
+
+              <aside class="mini-rail bevel">
+                <div class="rail-card bevel">
+                  <div class="rail-title">Today's Summary</div>
+                  <p>Revenue Rs. 31,506<br>Profit Rs. 18,549<br>Transactions 8</p>
+                </div>
+                <div class="rail-card bevel">
+                  <div class="rail-title">Calculator</div>
+                  <div class="calculator-grid">
+                    <div class="inset">7</div><div class="inset">8</div><div class="inset">9</div><div class="inset">/</div>
+                    <div class="inset">4</div><div class="inset">5</div><div class="inset">6</div><div class="inset">*</div>
+                    <div class="inset">1</div><div class="inset">2</div><div class="inset">3</div><div class="inset">+</div>
+                  </div>
+                </div>
+                <div class="rail-card bevel">
+                  <div class="rail-title">Shortcut</div>
+                  <p>F2 Quick Sale<br>F5 Statements<br>F10 Settings</p>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-next-strip">
+        <div class="quick-card bevel"><b>Sell faster</b><span>Quick Sale keeps the counter moving.</span></div>
+        <div class="quick-card bevel"><b>Know stock</b><span>Inventory value, low stock, and dead stock are visible.</span></div>
+        <div class="quick-card bevel"><b>Track credit</b><span>Pending dues and repayments stay organized.</span></div>
+        <div class="quick-card bevel"><b>Recover safely</b><span>Backup and restore protects your local data.</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-inner">
+        <p class="section-kicker">What It Handles</p>
+        <h2 class="section-title">The daily shop workflow, from billing to backup.</h2>
+        <p class="section-lede">DukaanAI is built around the repetitive work that actually happens behind a counter: selling, restocking, checking dues, printing bills, and knowing what needs attention next.</p>
+
+        <div class="feature-grid">
+          <article class="feature-card bevel">
+            <div class="feature-icon bevel">F2</div>
+            <h3>Quick Sale</h3>
+            <p>Search products, add items, choose cash or credit, complete the transaction, and keep the sale in your records.</p>
+            <div class="tagline">Billing jaldi, queue short.</div>
+          </article>
+          <article class="feature-card bevel">
+            <div class="feature-icon bevel">SKU</div>
+            <h3>Products And Stock</h3>
+            <p>Maintain purchase price, sale price, category, reorder level, current quantity, and inventory value.</p>
+            <div class="tagline">Stock ka full control.</div>
+          </article>
+          <article class="feature-card bevel">
+            <div class="feature-icon bevel">CR</div>
+            <h3>Credit Tracking</h3>
+            <p>Record customer credit, watch pending dues, settle repayments, and avoid forgetting small balances.</p>
+            <div class="tagline">Udhar clear, tension kam.</div>
+          </article>
+          <article class="feature-card bevel">
+            <div class="feature-icon bevel">LG</div>
+            <h3>Stock Ledger</h3>
+            <p>Sales, purchases, returns, and adjustments create a readable stock movement history for audit and repair.</p>
+          </article>
+          <article class="feature-card bevel">
+            <div class="feature-icon bevel">PR</div>
+            <h3>Printable Invoices</h3>
+            <p>Create shop-ready invoice and receipt output with store details, items, totals, payment mode, and print support.</p>
+          </article>
+          <article class="feature-card bevel">
+            <div class="feature-icon bevel">BK</div>
+            <h3>Backup And Restore</h3>
+            <p>Protect the local SQLite database before imports, repairs, machine changes, or end-of-day archive routines.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tint" id="workflow">
+      <div class="section-inner">
+        <p class="section-kicker">How It Feels To Use</p>
+        <h2 class="section-title">Classic utility software, but cleaner and calmer.</h2>
+        <p class="section-lede">The interface borrows from classic counter software patterns because those layouts are still fast for operations work. The goal is not decoration. The goal is clarity.</p>
+
+        <div class="workflow">
+          <div class="steps">
+            <article class="step bevel">
+              <div class="step-number">1</div>
+              <div>
+                <h3>Open the command center</h3>
+                <p>See revenue, stock value, low stock, credit, recent activity, and alerts from one landing dashboard.</p>
+              </div>
+            </article>
+            <article class="step bevel">
+              <div class="step-number">2</div>
+              <div>
+                <h3>Work mostly from the keyboard</h3>
+                <p>Function-key navigation keeps common actions nearby: Quick Sale, Products, Statements, Credit, Alerts, and Settings.</p>
+              </div>
+            </article>
+            <article class="step bevel">
+              <div class="step-number">3</div>
+              <div>
+                <h3>Keep records without extra effort</h3>
+                <p>Transactions feed the ledger, invoices can be printed, and backup tools keep the local data recoverable.</p>
+              </div>
+            </article>
+          </div>
+
+          <aside class="receipt-preview bevel">
+            <div class="receipt-head">
+              <span class="brand-mark">D</span>
+              <div>
+                <h3>DukaanAI Invoice</h3>
+                <span>Counter sale receipt</span>
+              </div>
+              <span class="receipt-meta">Ctrl+P</span>
+            </div>
+            <div class="receipt-lines">
+              <div class="receipt-line"><span>Amul Cow Milk 500ml x 10</span><strong>Rs. 310</strong></div>
+              <div class="receipt-line"><span>Payment mode</span><strong>Cash</strong></div>
+              <div class="receipt-line"><span>Ledger entry</span><strong>Auto</strong></div>
+              <div class="receipt-line"><span>Backup state</span><strong>Ready</strong></div>
+            </div>
+            <div class="receipt-total"><span>Total</span><span>Rs. 310</span></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="who">
+      <div class="section-inner">
+        <p class="section-kicker">Who It Is For</p>
+        <h2 class="section-title">Made for small teams that need speed, not software theatre.</h2>
+        <p class="section-lede">DukaanAI works best for stores where the person selling, buying, checking credit, and fixing stock is often the same person.</p>
+
+        <div class="audience-grid">
+          <article class="audience-card bevel">
+            <h3>Grocery And Dairy</h3>
+            <p>Fast-moving staples, daily sales rhythm, and frequent restocking make dashboard alerts useful.</p>
+          </article>
+          <article class="audience-card bevel">
+            <h3>General Stores</h3>
+            <p>Mixed products, small margins, and many quick transactions benefit from keyboard-first billing.</p>
+          </article>
+          <article class="audience-card bevel">
+            <h3>Owner Operators</h3>
+            <p>See cash, credit, inventory value, and movement history without opening five different tools.</p>
+          </article>
+          <article class="audience-card bevel">
+            <h3>Local Desktop Use</h3>
+            <p>No SaaS login dependency for daily work. Open the app and kaam shuru.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band" id="download">
+      <div class="cta-inner">
+        <div>
+          <h2>Install it, test it with your shop flow, and tune the colors later.</h2>
+          <p>Start with the Windows installer, or open the release executable directly if you are testing locally. The old experimental page is still saved separately as webweird.html.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="button primary" href="dukaanai-tauri/src-tauri/target/release/bundle/nsis/DukaanAI_0.1.0_x64-setup.exe">Download Installer</a>
+          <a class="button" href="dukaanai-tauri/src-tauri/target/release/dukaanai-tauri.exe">Open EXE</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tint">
+      <div class="section-inner">
+        <p class="section-kicker">Local Build Files</p>
+        <h2 class="section-title">Everything stays close to the project.</h2>
+        <p class="section-lede">These links are local project paths, so they work when this page is opened from the `D:\jess\sidsolution` folder.</p>
+
+        <div class="build-grid">
+          <article class="build-card bevel">
+            <h3>Windows Setup</h3>
+            <p>Best for installing the desktop app normally.</p>
+            <a class="file-link" href="dukaanai-tauri/src-tauri/target/release/bundle/nsis/DukaanAI_0.1.0_x64-setup.exe">NSIS installer</a>
+          </article>
+          <article class="build-card bevel">
+            <h3>Release EXE</h3>
+            <p>Useful for quick local testing without going through the installer.</p>
+            <a class="file-link" href="dukaanai-tauri/src-tauri/target/release/dukaanai-tauri.exe">Release executable</a>
+          </article>
+          <article class="build-card bevel">
+            <h3>Shortcut Guide</h3>
+            <p>Full keyboard map for mouse-free counter operation.</p>
+            <a class="file-link" href="dukaanai-tauri/SHORTCUTS.md">SHORTCUTS.md</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">D</span>
+        <span>
+          <span class="brand-name">DukaanAI</span>
+          <span class="brand-sub">Inventory Intelligence</span>
+        </span>
+      </a>
+      <span>Built as a lightweight Tauri + TypeScript desktop tool for practical shop operations.</span>
+      <div class="footer-links">
+        <a href="#features">Features</a>
+        <a href="#workflow">Workflow</a>
+        <a href="webweird.html">Old page</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
